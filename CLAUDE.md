@@ -1,0 +1,129 @@
+# Faro
+
+Web app para que los alumnos de **una escuela náutica en Argentina** estudien y practiquen la teoría de **Timonel, Conductor náutico y después Patrón** (exámenes de Prefectura Naval Argentina), al estilo de las apps tipo Nave Lite. Gratis por ahora, una sola escuela, online (sin offline en el MVP).
+
+Tablero de diseño (fuente de verdad visual): https://claude.ai/artifact/5kTuCo9aMXg8B6CsiTbboD
+
+## Reglas de código
+
+- **Reutilizar siempre.** Nada se escribe más de 3 veces: si algo se repite, se extrae a un componente, helper o servicio. Refactorizar antes de duplicar.
+- Código, nombres de tablas/columnas y **URLs en inglés**. Textos que ve el usuario en **español rioplatense** (voseo: "navegás", "pedile").
+- Lógica de servidor en `src/lib/server/services/`. Las rutas no llaman a Drizzle directo: llaman a services.
+- Todo lo que toca la base vive en `src/lib/server/` (SvelteKit impide importarlo desde el cliente).
+- Rutas protegidas con los guards de `src/lib/server/guards.ts` (`requireProfile`, `requireRole`), nunca con lógica repetida en cada load. **Las form actions y los `+server.ts` también llaman al guard**: el `load` del layout no corre para las actions.
+- Tests de services con DB: `createTestDb()` de `src/lib/server/db/test-db.ts` (PGlite, Postgres en memoria con el esquema de Drizzle).
+- Svelte 5 (runes), TypeScript estricto.
+- Colores de la escuela como variables CSS en `src/app.css`; los componentes las leen.
+
+## Stack
+
+- SvelteKit + TypeScript, un solo repo (`faro`).
+- Supabase: Postgres + Auth (`@supabase/ssr`). Supabase se usa **solo para el login**; los datos se leen y escriben con **Drizzle** directo a Postgres.
+- Drizzle ORM + `drizzle-kit` para migraciones (conexión directa, puerto 5432, `DIRECT_DATABASE_URL`).
+- Deploy en **Cloudflare Workers** (`@sveltejs/adapter-cloudflare`, `nodejs_compat`). En runtime, un cliente `postgres` por request contra el **pooler de Supabase en modo transacción** (puerto 6543, `prepare: false`). Más adelante, Hyperdrive.
+- Repetición espaciada con `ts-fsrs`. Tests con Vitest.
+
+## Acceso (auth)
+
+- **Google + lista autorizada**: el admin carga emails en `allowed_emails` (con rol y grupo). Al volver de Google, `/auth/callback` llama a `finishSignIn` (`services/sign-in.ts`), que usa `claimAccess` (`services/access.ts`): si el email no está habilitado, **cierra la sesión en el servidor**.
+- **Contraseña temporal** (para quien no tiene Google): el admin crea la cuenta con `must_change_password = true`; el guard redirige a `/change-password`.
+- No se envían emails (sin SMTP).
+- Pendiente: *Before User Created Hook* en Supabase para que Google no cree usuarios en `auth.users` que no están en la lista.
+
+## Modelo de datos (`src/lib/server/db/schema.ts`)
+
+- Enums: `role` (student, instructor, admin) · `category` (timonel, conductor_nautico, patron) · `attempt_mode` (quick, subject, mistakes, review, exam) · `question_type` (choice, numeric, paper) · `question_source` (csv, manual).
+- `profiles` (id = auth.users.id, email, role, group_id, target_category, must_change_password) · `groups` · `allowed_emails`.
+- `topics` (slug, name, `subject` = materia del programa de Prefectura, categories[], `content` = ficha teórica en markdown).
+- `questions` (type, prompt, image_url, `visual` jsonb, options[], correct_index, answer_value, tolerance, unit, explanation, source, `external_id` = columna `codigo` del CSV, import_batch_id, `archived_at`).
+- `import_batches`, `exam_configs` (por categoría: question_count, time_limit_min, pass_percent, distribution por materia).
+- `attempts` (mode, category, subject, deadline_at, pass_percent, score en %), `attempt_answers` (position, item_key, `item` = copia de la pregunta mostrada, selected_index, entered_value, is_correct: null sin responder y en `paper`, answered_at), `review_cards` (estado FSRS por usuario e `item_key`, con scheduled_days y learning_steps de ts-fsrs 5).
+- **`item_key`** une preguntas del banco (`q:<uuid>`) y las generadas por el motor (p. ej. `vessel:trawling:bow:night`): repetición espaciada y estadísticas funcionan igual para las dos.
+- **No borrar preguntas**: archivar con `archived_at` para no romper el historial de los alumnos.
+
+## Tipos de pregunta
+
+- `choice`: multiple choice (A–D).
+- `numeric`: el alumno resuelve en papel (p. ej. cálculos de carta) y escribe el número; se corrige con `tolerance`.
+- `paper`: trazados en la carta. La app muestra enunciado + recorte y el cartel **"Resolvelo en papel y mostráselo al instructor"**. `is_correct` queda null y no suma al puntaje. No entran al simulacro.
+
+## CSV de preguntas
+
+Columnas: `codigo, pregunta, opcion_a, opcion_b, opcion_c, opcion_d, correcta, tema, tipo, respuesta, tolerancia, unidad, explicacion, visual`.
+
+- `correcta` es una letra (A = primera opción → `correct_index` 0). Opciones vacías se ignoran.
+- `tipo` vacío = `choice`. `tema` se busca por nombre en `topics` (o se crea).
+- `codigo` existente → **actualiza** la pregunta en vez de duplicarla.
+- Importación con vista previa y errores marcados; cada carga queda en `import_batches` (se puede archivar una carga entera).
+- Implementación: `services/csv.ts` (lector CSV: comillas, saltos de línea, `;` de Excel en español, UTF-8 o Windows-1252) → `services/question-csv.ts` (validación por fila y plan puro: nueva / actualiza / sin cambios / con errores, más la plantilla descargable) → `services/question-import.ts` (vista previa, importación en una transacción, archivar carga, listar cargas).
+- Página: `/instructor/content/import` (plantilla en `/instructor/content/import/template.csv`). Las filas con errores se saltean y el resto se importa. La importación recalcula el plan en el servidor, así que no confía en lo que vio la vista previa.
+- Reimportar una pregunta archivada la vuelve a activar. Una pregunta actualizada pasa a la carga nueva: archivar una carga vieja no la toca.
+- Encabezados en cualquier orden y sin importar mayúsculas; números con coma o punto (`1,5`); `tolerancia` vacía = 0; código `visual` validado con el motor (incluido que el ritmo entre en el período).
+- Bancos base ya armados (pendientes de revisión del instructor): `preguntas_base.csv` (78: luces y marcas, balizamiento, señales sonoras; 32 con visual) y `preguntas_rumbo_y_navegacion.csv` (44).
+
+## Motor (`src/lib/engine/`, TS puro, sin DB)
+
+Es el diferenciador: genera luces, marcas, balizas y sonidos **a partir de datos**, así salen preguntas infinitas desde cualquier ángulo. Renderer en SVG.
+
+Códigos `visual` (tipados en `engine/visual.ts`, con `parseVisual` / `formatVisual`):
+- `vessel:<tipo>:<bow|stern|port|starboard>:<night|day>` — sectores: tope 225°, costados 112,5°, alcance 135°.
+- `buoy:<tipo>:<night|day>` — IALA **región B** (entrando a puerto, roja a estribor).
+- `light:<ritmo>:<periodo_s>:<color>` — parser + animación (F, Fl, Fl(2+1), LFl, Q, VQ, Q(n)+LFl, Iso, Oc, Mo(A), Al); p. ej. `light:Q(6)+LFl:15:white`. Las alternativas llevan dos colores: `light:Al:3:blue+yellow`.
+- `sound:<patrón>` — Web Audio, `S` corta (~1 s), `L` larga (4–6 s); p. ej. `sound:LSS`.
+
+Archivos (todo se importa desde `$lib/engine`, salvo `audio.ts`, que es solo de navegador):
+- Datos: `vessels.ts` (luces y marcas de cada buque), `buoys.ts` (región B), `sound.ts` (señales y significados), `labels.ts` (nombres en español).
+- Lógica: `sectors.ts` (qué luz se ve desde cada vista), `rhythm.ts` (ritmo → segmentos encendido/apagado), `questions.ts` (generador de preguntas con RNG con semilla; los distractores nunca se ven iguales a la respuesta).
+- Dibujo: `scene.ts` (spec → primitivas en un recuadro de 200×140) → `svg.ts` (string SVG, con parpadeo por SMIL, sin JS) → `components/engine/Visual.svelte` (además reproduce los sonidos).
+- Supuestos a validar con el instructor: buques en navegación **con arrancada** (muestran costados y alcance); pesquero y remolcador de menos de 50 m (sin segundo tope); el de menos de 12 m usa la todo horizonte blanca; los ritmos de las boyas son ejemplos típicos (`BUOYS[*].light`).
+
+Alcance del MVP (lo valida el instructor; está en el tablero):
+- Luces y marcas: propulsión mecánica (<12 m, <50 m, ≥50 m, aerodeslizador), remolque (≤200 m y >200 m), velero (tricolor, a motor), pesca (arrastre / otra), sin gobierno, maniobra restringida, restringido por calado, práctico, fondeado, varado. Cada caso de día y de noche, desde las 4 vistas.
+- Balizamiento región B: laterales, canal preferido, cardinales, peligro aislado, aguas seguras, especial, nuevo peligro, ritmos.
+- Sonidos: maniobra (1, 2, 3 y 5 cortas) y visibilidad reducida.
+- Afuera: dragado con lado obstruido, convoyes, hidroaviones, reglas propias de río de Prefectura.
+
+Cada código `visual` del CSV es también un caso de test en Vitest (`engine/csv-visuals.test.ts`; p. ej. `vessel:trawling:bow:night` debe mostrar verde sobre blanca y las dos luces de costado). Si el instructor agrega un código al CSV, se suma ahí.
+
+## Rutas
+
+```
+(auth)        /login · /auth/callback · /change-password · /logout
+(app)         /  · /study/[topic] · /practice/lights · /practice/buoys · /practice/sounds
+              /review · /exam → /exam/[attemptId] → /exam/[attemptId]/result · /progress
+(instructor)  /instructor · /instructor/groups/[id] · /instructor/students · /instructor/content
+```
+
+## Simulacro, práctica y repetición espaciada
+
+- **Oficial** (`/exam`): elegir categoría → armar con `exam_configs` (preguntas por materia, banco + motor, orden y opciones al azar) → tiempo límite, sin ver aciertos hasta el final (solo `choice` y `numeric`) → resultado (`/exam/[id]/result`) y repaso de cada error con link a la ficha (`/study/[topic]`).
+- **Práctica** (`/practice`): rápida (10 al azar), por materia, repaso de errores (ítems cuya última respuesta fue mal). Cada respuesta es definitiva y muestra la solución al toque. Acá sí entran las `paper`.
+- **Repaso del día** (`/review`): las tarjetas FSRS vencidas (`ts-fsrs`): bien = Good, mal = Again. En práctica se actualiza en cada respuesta; en el simulacro, una sola vez al entregar (solo las respondidas).
+- El formato real (cantidad, tiempo, % para aprobar) lo confirma la escuela; sin fila en `exam_configs` se usan los valores de prueba: 40 preguntas, 60 min, 70 % (`services/exam-config.ts`).
+
+Cómo está armado:
+- Al empezar un intento se crean todas sus filas de `attempt_answers` con `position` e `item` (copia de la pregunta tal como se muestra: opciones mezcladas, respuesta, explicación). El historial no cambia si después se edita la pregunta, y las del motor no se pueden regenerar distinto.
+- `quiz/item.ts` (puro, cliente y servidor): `QuizItem`, `toPublic` (sin respuesta), `gradeAnswer`, `shuffleOptions`. `numeric` se corrige con `tolerance`; `paper` queda con `is_correct` null.
+- `services/quiz-builder.ts` (puro): reparte por materia según `distribution` (las claves no distinguen mayúsculas ni acentos) y toma la mitad del motor en las materias que tienen familia (`ENGINE_TOPIC_SLUG` en `quiz-pool.ts`: luces-y-marcas, balizamiento, senales-sonoras). Si falta banco completa con el motor y, si falta todo, con otras materias. Nunca repite `item_key`.
+- `services/attempts.ts`: empezar, responder, entregar. El simulacro vence a `deadline_at` + 15 s de gracia: después se entrega solo, al cargarlo o al intentar responder. Puntaje (`attempts.score`) = % sobre las corregibles. En el simulacro las sin responder cuentan como mal; en práctica solo cuenta lo respondido.
+- `services/attempt-view.ts` decide qué viaja al navegador: **durante el simulacro nunca la respuesta ni la explicación** (tiene test).
+- El motor rearma una pregunta desde su `item_key` (`questionForItemKey`) para el repaso y los errores.
+- Rutas: `src/lib/server/attempt-page.ts` tiene el load y las actions compartidas (responder, entregar, empezar práctica).
+- Temas sin `categories` valen para todas las categorías (los temas importados del CSV empiezan así).
+
+## Orden de trabajo
+
+1. ✅ Scaffold: SvelteKit + Drizzle + Supabase Auth + deploy en Cloudflare.
+2. ✅ Motor de luces, balizas y sonidos con tests en Vitest.
+3. ✅ Importador del CSV.
+4. ✅ Simulacro y repetición espaciada.
+5. Panel del instructor (alta de alumnos, grupos, fichas, gestión de preguntas).
+
+Fase 2: escenarios interactivos de rumbo y gobierno. Fase 3: vista 3D (Threlte), modo offline (PWA), varias escuelas (multi-tenant), app nativa (Capacitor).
+
+## Pendientes con la escuela
+
+- Lista de temas por materia según el programa de Prefectura (para `topics`).
+- Formato real del examen.
+- Revisión de los bancos base y del alcance del motor por el instructor.
+- Antes de abrir a alumnos reales: política de privacidad (Ley 25.326) y acuerdo sobre la propiedad del banco y los recortes de carta.

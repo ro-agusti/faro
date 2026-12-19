@@ -1,0 +1,13 @@
+const MESSAGES = {
+	auth: 'No pudimos iniciar sesión. Probá de nuevo.',
+	not_allowed: 'Tu email no está habilitado. Pedile acceso a tu escuela.',
+	invalid_credentials: 'Email o contraseña incorrectos.',
+	password_short: 'La contraseña tiene que tener al menos 8 caracteres.',
+	password_mismatch: 'Las contraseñas no coinciden.'
+} as const;
+
+export type AuthMessageKey = keyof typeof MESSAGES;
+
+export function authMessage(key: string | null | undefined): string | null {
+	return key && key in MESSAGES ? MESSAGES[key as AuthMessageKey] : null;
+}
