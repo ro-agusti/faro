@@ -45,7 +45,7 @@
 		</p>
 		<form method="POST" action="?/preview" enctype="multipart/form-data" class="upload">
 			<input type="file" name="file" accept=".csv,text/csv" required />
-			<Button>Ver vista previa</Button>
+			<Button inline>Ver vista previa</Button>
 		</form>
 		<Alert message={form && 'error' in form ? form.error : null} />
 		{#if form?.step === 'done'}
@@ -85,7 +85,7 @@
 				{/if}
 
 				<div class="table-wrap">
-					<table>
+					<table class="table">
 						<thead>
 							<tr><th>Línea</th><th>Código</th><th>Estado</th><th>Pregunta</th><th>Tema</th><th>Visual</th></tr>
 						</thead>
@@ -142,7 +142,7 @@
 			<p class="hint">Todavía no se importó ningún archivo.</p>
 		{:else}
 			<div class="table-wrap">
-				<table>
+				<table class="table">
 					<thead>
 						<tr><th>Archivo</th><th>Fecha</th><th>Por</th><th>Preguntas</th><th>Activas</th><th></th></tr>
 					</thead>
@@ -158,7 +158,7 @@
 									{#if batch.activeCount > 0}
 										<form method="POST" action="?/archive" onsubmit={(e) => confirmArchive(e, batch.filename, batch.activeCount)}>
 											<input type="hidden" name="batchId" value={batch.id} />
-											<Button variant="secondary">Archivar</Button>
+											<Button variant="secondary" inline>Archivar</Button>
 										</form>
 									{/if}
 								</td>
@@ -184,9 +184,6 @@
 		gap: 0.75rem;
 		align-items: center;
 	}
-	.upload :global(.btn) {
-		width: auto;
-	}
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
@@ -206,25 +203,6 @@
 		border-color: var(--color-primary, #0b3d5c);
 		color: var(--color-on-primary, #fff);
 	}
-	.table-wrap {
-		overflow-x: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.9rem;
-	}
-	th,
-	td {
-		padding: 0.5rem;
-		border-bottom: 1px solid var(--color-border, #c8d2da);
-		text-align: left;
-		vertical-align: top;
-	}
-	td :global(.btn) {
-		width: auto;
-		padding: 0.35rem 0.75rem;
-	}
 	.prompt {
 		min-width: 18rem;
 	}
@@ -243,10 +221,5 @@
 	.notes.error {
 		color: #8a1c13;
 		opacity: 1;
-	}
-	.hint {
-		margin: 0;
-		font-size: 0.85rem;
-		opacity: 0.7;
 	}
 </style>

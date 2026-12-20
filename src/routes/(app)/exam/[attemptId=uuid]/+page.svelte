@@ -53,7 +53,7 @@
 				{#if !isLast}
 					<a href="{base}?q={current.position + 2}">Saltear</a>
 				{/if}
-				<Button>{current.answered ? 'Cambiar respuesta' : 'Guardar'}{isLast ? '' : ' y seguir'}</Button>
+				<Button inline>{current.answered ? 'Cambiar respuesta' : 'Guardar'}{isLast ? '' : ' y seguir'}</Button>
 			</div>
 		</form>
 	{/key}
@@ -81,14 +81,6 @@
 	h1 {
 		margin: 0;
 		font-size: 1.3rem;
-	}
-	.row {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-	}
-	.row :global(.btn) {
-		width: auto;
 	}
 	.spacer {
 		flex: 1;

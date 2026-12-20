@@ -26,6 +26,13 @@ const id = () => uuid('id').primaryKey().defaultRandom();
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
+/**
+ * Every app table has RLS on and no policies: Supabase's public API (reachable with the publishable
+ * key, which ships to the browser) gets nothing. The app connects with Drizzle as the tables' owner,
+ * which bypasses RLS.
+ */
+const appTable = ((...args: Parameters<typeof pgTable>) => pgTable(...args).enableRLS()) as typeof pgTable;
+
 // Supabase owns auth.users; we only reference it (drizzle.config filters to "public").
 const auth = pgSchema('auth');
 export const authUsers = auth.table('users', { id: uuid('id').primaryKey() });
@@ -42,7 +49,7 @@ export const questionSource = pgEnum('question_source', ['csv', 'manual']);
 // ---------------------------------------------------------------------------
 // People
 // ---------------------------------------------------------------------------
-export const groups = pgTable('groups', {
+export const groups = appTable('groups', {
 	id: id(),
 	name: text('name').notNull(),
 	instructorId: uuid('instructor_id').references((): AnyPgColumn => profiles.id, {
@@ -52,7 +59,7 @@ export const groups = pgTable('groups', {
 	createdAt: createdAt()
 });
 
-export const profiles = pgTable('profiles', {
+export const profiles = appTable('profiles', {
 	id: uuid('id')
 		.primaryKey()
 		.references(() => authUsers.id, { onDelete: 'cascade' }),
@@ -66,7 +73,7 @@ export const profiles = pgTable('profiles', {
 });
 
 /** Who may sign in. A Google sign-in is accepted only if its email is here (or already has a profile). */
-export const allowedEmails = pgTable('allowed_emails', {
+export const allowedEmails = appTable('allowed_emails', {
 	email: text('email').primaryKey(), // stored lowercased
 	role: role('role').notNull().default('student'),
 	groupId: uuid('group_id').references(() => groups.id, { onDelete: 'set null' }),
@@ -77,7 +84,7 @@ export const allowedEmails = pgTable('allowed_emails', {
 // ---------------------------------------------------------------------------
 // Content
 // ---------------------------------------------------------------------------
-export const topics = pgTable('topics', {
+export const topics = appTable('topics', {
 	id: id(),
 	slug: text('slug').notNull().unique(),
 	name: text('name').notNull(),
@@ -87,7 +94,7 @@ export const topics = pgTable('topics', {
 	sortOrder: integer('sort_order').notNull().default(0)
 });
 
-export const importBatches = pgTable('import_batches', {
+export const importBatches = appTable('import_batches', {
 	id: id(),
 	filename: text('filename').notNull(),
 	importedBy: uuid('imported_by').references(() => profiles.id, { onDelete: 'set null' }),
@@ -95,7 +102,7 @@ export const importBatches = pgTable('import_batches', {
 	createdAt: createdAt()
 });
 
-export const questions = pgTable('questions', {
+export const questions = appTable('questions', {
 	id: id(),
 	topicId: uuid('topic_id')
 		.notNull()
@@ -124,7 +131,7 @@ export const questions = pgTable('questions', {
 // ---------------------------------------------------------------------------
 // Practice & exams
 // ---------------------------------------------------------------------------
-export const examConfigs = pgTable('exam_configs', {
+export const examConfigs = appTable('exam_configs', {
 	category: category('category').primaryKey(),
 	questionCount: integer('question_count').notNull(),
 	timeLimitMin: integer('time_limit_min').notNull(),
@@ -132,7 +139,7 @@ export const examConfigs = pgTable('exam_configs', {
 	distribution: jsonb('distribution').$type<Record<string, number>>().notNull().default({}) // subject → n
 });
 
-export const attempts = pgTable('attempts', {
+export const attempts = appTable('attempts', {
 	id: id(),
 	userId: uuid('user_id')
 		.notNull()
@@ -148,7 +155,7 @@ export const attempts = pgTable('attempts', {
 });
 
 /** One row per question of an attempt, created when the attempt starts (order and options fixed). */
-export const attemptAnswers = pgTable(
+export const attemptAnswers = appTable(
 	'attempt_answers',
 	{
 		id: id(),
@@ -168,7 +175,7 @@ export const attemptAnswers = pgTable(
 );
 
 /** Spaced repetition state per user and item (fields mirror ts-fsrs Card). */
-export const reviewCards = pgTable(
+export const reviewCards = appTable(
 	'review_cards',
 	{
 		userId: uuid('user_id')

@@ -17,3 +17,63 @@ body {
 	display: grid;
 	gap: 0.75rem;
 }
+
+/* Secondary text */
+.hint {
+	margin: 0;
+	font-size: 0.9rem;
+	opacity: 0.7;
+}
+
+/* Horizontal group of controls */
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+/* Data tables (instructor panel, lists) */
+.table-wrap {
+	overflow-x: auto;
+}
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+}
+.table th,
+.table td {
+	padding: 0.5rem;
+	border-bottom: 1px solid var(--color-border, #c8d2da);
+	text-align: left;
+	vertical-align: top;
+}
+.table th {
+	font-weight: 600;
+	white-space: nowrap;
+}
+.table .num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Printing a page with a .print-area prints only that (e.g. the slips with temporary passwords) */
+@media print {
+	body:has(.print-area) * {
+		visibility: hidden;
+	}
+	.print-area,
+	.print-area * {
+		visibility: visible;
+	}
+	.print-area {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+	}
+	.no-print {
+		display: none !important;
+	}
+}
