@@ -45,6 +45,16 @@
 		{/if}
 	</section>
 
+	<section class="stack">
+		<h2>Explorar</h2>
+		<p class="hint">Sin preguntas: mirá cada caso las veces que quieras.</p>
+		<div class="explore">
+			<a href="/practice/lights"><strong>Luces y marcas</strong><span>Cada buque desde los 4 lados, de día y de noche.</span></a>
+			<a href="/practice/buoys"><strong>Balizamiento</strong><span>Las marcas de la región B, con su luz.</span></a>
+			<a href="/practice/sounds"><strong>Señales sonoras</strong><span>Escuchá cada señal y qué significa.</span></a>
+		</div>
+	</section>
+
 	{#if data.recent.length}
 		<section class="stack">
 			<h2>Últimas prácticas</h2>
@@ -71,6 +81,27 @@
 		border: 1px solid var(--color-border, #c8d2da);
 		border-radius: var(--radius, 0.5rem);
 		font: inherit;
+	}
+	.explore {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: 0.75rem;
+	}
+	.explore a {
+		display: grid;
+		gap: 0.25rem;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--color-border, #c8d2da);
+		border-radius: var(--radius, 0.5rem);
+		color: inherit;
+		text-decoration: none;
+	}
+	.explore a:hover {
+		border-color: var(--color-primary, #0b3d5c);
+	}
+	.explore span {
+		font-size: 0.9rem;
+		opacity: 0.8;
 	}
 	.recent {
 		margin: 0;

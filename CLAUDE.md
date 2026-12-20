@@ -81,6 +81,13 @@ Archivos (todo se importa desde `$lib/engine`, salvo `audio.ts`, que es solo de 
 - Dibujo: `scene.ts` (spec → primitivas en un recuadro de 200×140) → `svg.ts` (string SVG, con parpadeo por SMIL, sin JS) → `components/engine/Visual.svelte` (además reproduce los sonidos).
 - Supuestos a validar con el instructor: buques en navegación **con arrancada** (muestran costados y alcance); pesquero y remolcador de menos de 50 m (sin segundo tope); el de menos de 12 m usa la todo horizonte blanca; los ritmos de las boyas son ejemplos típicos (`BUOYS[*].light`).
 
+Exploradores (`/practice/lights`, `/practice/buoys`, `/practice/sounds`): el motor sin preguntas, para estudiar.
+- Lo que se ve vive en la URL (`?vessel=trawling&view=bow&time=night`, `?buoy=cardinal_e`, `&hide=1`): anda sin JS y se puede compartir. `$lib/explorer.ts` (`oneOf`, `withParams`, `neighbors`) valida y arma los links.
+- Con `hide=1` la respuesta queda detrás de "Tocá para ver" (`components/engine/Reveal.svelte`) y la lista de opciones se numera, para estudiar adivinando. Un test verifica que el nombre no aparezca fuera de la respuesta.
+- Textos: `describeVessel` (`questions.ts`), `describeBuoy`, `BUOY_MEANING` y `soundNotation` (`labels.ts`).
+- `src/lib/server/explorer-page.ts` (`loadExplorer`) busca la ficha y la materia de la familia (`ENGINE_TOPIC_SLUG`) para "Ponete a prueba" y "Leer la ficha" (`ExplorerFooter.svelte`).
+- `explorers.test.ts` renderiza cada buque × vista × momento y cada boya.
+
 Alcance del MVP (lo valida el instructor; está en el tablero):
 - Luces y marcas: propulsión mecánica (<12 m, <50 m, ≥50 m, aerodeslizador), remolque (≤200 m y >200 m), velero (tricolor, a motor), pesca (arrastre / otra), sin gobierno, maniobra restringida, restringido por calado, práctico, fondeado, varado. Cada caso de día y de noche, desde las 4 vistas.
 - Balizamiento región B: laterales, canal preferido, cardinales, peligro aislado, aguas seguras, especial, nuevo peligro, ritmos.
