@@ -8,7 +8,8 @@
 		{ href: '/', label: 'Inicio' },
 		{ href: '/practice', label: 'Practicar' },
 		{ href: '/review', label: 'Repaso' },
-		{ href: '/exam', label: 'Simulacro' }
+		{ href: '/exam', label: 'Simulacro' },
+		{ href: '/progress', label: 'Progreso' }
 	];
 </script>
 

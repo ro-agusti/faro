@@ -119,6 +119,13 @@ Cómo está armado:
 - Rutas: `src/lib/server/attempt-page.ts` tiene el load y las actions compartidas (responder, entregar, empezar práctica).
 - Temas sin `categories` valen para todas las categorías (los temas importados del CSV empiezan así).
 
+## Progreso del alumno (`/progress`)
+
+- `services/progress.ts` (`studentProgress`) junta: respondidas y % de acierto de los últimos 30 días, actividad por día de las últimas 2 semanas, precisión por tema (de lo más flojo a lo mejor; con menos de 5 respuestas, "pocos datos"), errores y tarjetas para repasar, y los últimos 10 simulacros.
+- Reusa las consultas del panel: `studentStats` y `topicAccuracy` (`services/stats.ts`) aceptan `userId` (una persona, cualquier rol) o `groupId` (los alumnos del grupo). `weakTopics` = `topicAccuracy` ordenado por `byWeakest` y filtrado por mínimo de respuestas.
+- Los días se cuentan en hora argentina (`SCHOOL_TIME_ZONE`). La zona va escrita en el SQL con `sql.raw` (es una constante): como parámetro, Postgres no reconoce que la expresión del `select` y la del `group by` son la misma.
+- Cada tema tiene "Practicar <materia>" (form a `/practice?/subject`) y link a su ficha.
+
 ## Panel del instructor
 
 - Lo ven `instructor` y `admin` (una sola escuela: ven todo). Cada load y cada action llama a `requireStaff` (`src/lib/server/staff.ts`). Solo un admin puede dar roles de staff, y nadie se puede bajar el rol a sí mismo.
