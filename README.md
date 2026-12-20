@@ -26,22 +26,23 @@ Poné el logo de la escuela en `static/logo.svg` y sus colores en `src/app.css`.
 ## 2. Supabase
 
 1. Crear el proyecto y copiar `.env.example` a `.env` con las URLs y claves.
-2. **Authentication → Providers → Google**: activarlo con el Client ID y Secret de Google Cloud Console.
-3. **Authentication → URL Configuration**: agregar `http://localhost:5173/auth/callback` y la URL de producción `/auth/callback`.
-4. Migraciones:
+2. **Authentication → Sign In / Providers**: apagar **Allow new users to sign up**. Las cuentas las crea solo el panel.
+3. Migraciones:
 
 ```bash
 npm run db:generate
 npm run db:migrate
 ```
 
-5. Habilitar al primer admin (SQL Editor):
+4. Crear al primer admin:
 
-```sql
-insert into allowed_emails (email, role) values ('admin@escuela.com', 'admin');
+```bash
+npm run create-admin -- admin@escuela.com
 ```
 
-Esa persona entra con Google y la app le crea el perfil de admin.
+Muestra una contraseña temporal: con ella se entra a `/login` y la app pide elegir una nueva. Si se pierde, se corre de nuevo y genera otra.
+
+**Google (opcional, apagado por defecto)**: crear el cliente OAuth en Google Cloud Console, activar el proveedor en Supabase con el Client ID y Secret, agregar `http://localhost:5173/auth/callback` y la URL de producción en **Authentication → URL Configuration**, y poner `GOOGLE_LOGIN=true` en `.env` y en Cloudflare.
 
 ## 3. Cloudflare
 
@@ -49,18 +50,21 @@ Esa persona entra con Google y la app le crea el perfil de admin.
 npx wrangler secret put DATABASE_URL
 npx wrangler secret put PUBLIC_SUPABASE_URL
 npx wrangler secret put PUBLIC_SUPABASE_ANON_KEY
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npm run build && npx wrangler deploy
 ```
+
+`SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API) la usa solo el servidor para crear cuentas con contraseña temporal desde el panel. Nunca con prefijo `PUBLIC_`.
 
 `DATABASE_URL` tiene que ser el pooler de Supabase en modo transacción (puerto 6543). Más adelante se puede cambiar por Hyperdrive.
 
 ## Cómo funciona el acceso
 
-- **Google + lista autorizada**: el admin carga emails en `allowed_emails`. Al volver de Google, `/auth/callback` llama a `finishSignIn`: si el email no está habilitado, cierra la sesión en el servidor.
-- **Contraseña temporal**: el admin crea la cuenta (paso 5 del roadmap) con `must_change_password = true`; el guard manda a `/change-password` hasta que la cambie.
+- **Contraseña temporal**: el instructor crea las cuentas desde `/instructor/students` (pegando una lista) con `must_change_password = true`; el guard manda a `/change-password` hasta que la cambie. Si alguien se la olvida, el instructor le genera otra.
+- **Google + lista autorizada** (solo con `GOOGLE_LOGIN=true`): el admin carga emails en `allowed_emails`. Al volver de Google, `/auth/callback` llama a `finishSignIn`: si el email no está habilitado, cierra la sesión en el servidor.
 - Guards reutilizables en `src/lib/server/guards.ts`: `requireProfile` para alumnos y `requireRole` para el panel.
 
-**Pendiente**: con Google, Supabase crea el usuario en `auth.users` antes de que la app lo rechace (queda sin perfil y sin acceso). Para bloquearlo antes, sumar un *Before User Created Hook* en Supabase que consulte `allowed_emails`.
+**Pendiente si se prende Google**: Supabase crea el usuario en `auth.users` antes de que la app lo rechace (queda sin perfil y sin acceso). Para bloquearlo antes, sumar un *Before User Created Hook* en Supabase que consulte `allowed_emails`.
 
 ## Estructura
 
@@ -69,7 +73,7 @@ src/lib/server/db/schema.ts      tablas Drizzle (el modelo del tablero)
 src/lib/server/services/         lógica: access, sign-in…
 src/lib/server/guards.ts         protección de rutas
 src/lib/engine/                  motor de luces, balizas y sonidos (TS puro)
-src/lib/components/ui/           Button, TextField, Alert (reutilizables)
+src/lib/components/ui/           Button, TextField, SelectField, TextAreaField, Alert, Badge (reutilizables)
 src/routes/(auth)                login, callback, change-password, logout
 src/routes/(app)                 alumno
 src/routes/(instructor)          panel

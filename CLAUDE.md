@@ -20,15 +20,19 @@ Tablero de diseño (fuente de verdad visual): https://claude.ai/artifact/5kTuCo9
 - SvelteKit + TypeScript, un solo repo (`faro`).
 - Supabase: Postgres + Auth (`@supabase/ssr`). Supabase se usa **solo para el login**; los datos se leen y escriben con **Drizzle** directo a Postgres.
 - Drizzle ORM + `drizzle-kit` para migraciones (conexión directa, puerto 5432, `DIRECT_DATABASE_URL`).
+  - Migraciones en `drizzle/` (`npm run db:generate` → revisar el SQL → `npm run db:migrate`; drizzle-kit lee `.env` solo). `DIRECT_DATABASE_URL` apunta al **Session pooler** (puerto 5432): el host directo `db.<ref>.supabase.co` es solo IPv6.
+  - Las tablas se declaran con `appTable` (no `pgTable`): activa **RLS sin políticas**, así la API pública de Supabase (la clave publicable viaja al navegador) no lee ni escribe nada. Drizzle entra como dueño de las tablas y saltea RLS.
+  - `auth.users` es de Supabase: el esquema solo la declara para la FK de `profiles`. La primera migración se editó para no crearla; si drizzle-kit alguna vez genera `CREATE TABLE "auth"."users"` o `CREATE SCHEMA "auth"`, sacarlo del SQL antes de migrar.
 - Deploy en **Cloudflare Workers** (`@sveltejs/adapter-cloudflare`, `nodejs_compat`). En runtime, un cliente `postgres` por request contra el **pooler de Supabase en modo transacción** (puerto 6543, `prepare: false`). Más adelante, Hyperdrive.
 - Repetición espaciada con `ts-fsrs`. Tests con Vitest.
 
 ## Acceso (auth)
 
-- **Google + lista autorizada**: el admin carga emails en `allowed_emails` (con rol y grupo). Al volver de Google, `/auth/callback` llama a `finishSignIn` (`services/sign-in.ts`), que usa `claimAccess` (`services/access.ts`): si el email no está habilitado, **cierra la sesión en el servidor**.
-- **Contraseña temporal** (para quien no tiene Google): el admin crea la cuenta con `must_change_password = true`; el guard redirige a `/change-password`.
+- **Contraseña temporal (el modo por defecto)**: el instructor crea las cuentas desde `/instructor/students` (pega una lista, hasta 40 por vez) y le da a cada alumno su contraseña temporal, que se muestra una sola vez y se puede imprimir o copiar. La cuenta queda con `must_change_password = true` y el guard lleva a `/change-password` hasta que el alumno elige la suya. Si se la olvida, el instructor le genera otra (no hay "recuperar contraseña" porque no se mandan emails). El alumno la puede cambiar cuando quiera desde la barra de arriba ("Contraseña").
+- **Primer admin**: `npm run create-admin -- email` (`scripts/create-admin.ts`, usa `ensureAdminAccount`). Si el email ya tiene cuenta, la hace admin y le da una contraseña temporal nueva.
+- **Google (apagado)**: con `GOOGLE_LOGIN=true` vuelve el botón del login y "habilitar emails" del panel (`allowed_emails`, con rol y grupo). Al volver de Google, `/auth/callback` llama a `finishSignIn` (`services/sign-in.ts`), que usa `claimAccess` (`services/access.ts`): si el email no está habilitado, **cierra la sesión en el servidor**. Si se prende, falta el *Before User Created Hook* en Supabase para que Google no cree usuarios en `auth.users` que no están en la lista.
+- En Supabase, "Allow new users to sign up" va **apagado**: las cuentas solo las crea el panel con la clave secreta.
 - No se envían emails (sin SMTP).
-- Pendiente: *Before User Created Hook* en Supabase para que Google no cree usuarios en `auth.users` que no están en la lista.
 
 ## Modelo de datos (`src/lib/server/db/schema.ts`)
 
@@ -91,8 +95,12 @@ Cada código `visual` del CSV es también un caso de test en Vitest (`engine/csv
 (auth)        /login · /auth/callback · /change-password · /logout
 (app)         /  · /study/[topic] · /practice/lights · /practice/buoys · /practice/sounds
               /review · /exam → /exam/[attemptId] → /exam/[attemptId]/result · /progress
-(instructor)  /instructor · /instructor/groups/[id] · /instructor/students · /instructor/content
+(instructor)  /instructor · /instructor/students · /instructor/groups → /instructor/groups/[id]
+              /instructor/content → /instructor/content/topics/[id] · /instructor/content/questions → /instructor/content/questions/[id]
+              /instructor/content/import · /instructor/exam
 ```
+
+- Los ids de la URL pasan por *param matchers* (`src/params/`): `[id=uuid]` y `[id=edit]` (`new` o uuid). Un id mal formado da 404 y no llega a Postgres (que tiraría error). Los ids que vienen por query (`?group=`, `?topic=`) se validan con `isUuid` (`$lib/uuid`).
 
 ## Simulacro, práctica y repetición espaciada
 
@@ -111,13 +119,24 @@ Cómo está armado:
 - Rutas: `src/lib/server/attempt-page.ts` tiene el load y las actions compartidas (responder, entregar, empezar práctica).
 - Temas sin `categories` valen para todas las categorías (los temas importados del CSV empiezan así).
 
+## Panel del instructor
+
+- Lo ven `instructor` y `admin` (una sola escuela: ven todo). Cada load y cada action llama a `requireStaff` (`src/lib/server/staff.ts`). Solo un admin puede dar roles de staff, y nadie se puede bajar el rol a sí mismo.
+- **Alumnos** (`services/accounts.ts`): crear cuentas con contraseña temporal en lote (`parseAccountList`: email y nombre opcional por línea, también dos columnas pegadas de una planilla; `createPasswordAccounts`: si una falla sigue con las demás, para no perder las contraseñas ya creadas; máximo `MAX_ACCOUNTS_PER_BATCH` = 40 por el límite de subrequests de Cloudflare Workers en el plan gratis), resetearla, cambiar grupo y rol, y habilitar emails si Google está prendido. La contraseña temporal no se guarda: se muestra una sola vez en `PasswordSheet` (copiar o imprimir una tirita por alumno; `.print-area` en `app.css`). Para crear usuarios en Supabase Auth hace falta `SUPABASE_SERVICE_ROLE_KEY` (solo servidor, `wrangler secret put`): `auth-admin.ts` (sin imports de SvelteKit, lo usa también el script) la envuelve en la interfaz `AuthAdmin`, que en los tests se reemplaza por un fake; `supabase-admin.ts` le pasa las variables de entorno.
+- **Grupos** (`services/groups.ts`): nombre, fecha de examen, instructor a cargo; cada grupo muestra sus alumnos y temas flojos.
+- **Estadísticas** (`services/stats.ts`): últimos 30 días; por alumno (respondidas, % de acierto, último simulacro) y temas flojos (`item->>'topicId'` del snapshot, así cuentan también las del motor; mínimo 5 respuestas por tema).
+- **Contenido** (`services/topics.ts`, `services/question-admin.ts`): fichas en markdown y preguntas. El formulario de pregunta usa los nombres de columna del CSV y la misma validación que el importador (`validateQuestionFields`), con vista previa del código `visual`. Las preguntas nuevas quedan con `source = manual`. Editar a mano una pregunta del CSV está permitido, pero reimportar el mismo código la pisa.
+- **Simulacro** (`/instructor/exam`): formato por categoría en `exam_configs` (`parseExamConfigForm`, `saveExamConfig`); la distribución viene en campos `dist:<materia>` y no puede sumar más que el total.
+- UI compartida: `TopBar` (barra del alumno y del panel), `SelectField`, `TextAreaField`, `Badge`, `Button` (`inline`, `danger`) y las clases `.table`, `.row`, `.hint` de `app.css`.
+- Drizzle: en una subconsulta correlacionada con `sql` sobre un select de una sola tabla, la columna sale sin calificar y compara contra la tabla equivocada. Para conteos por fila usar una consulta agrupada aparte y unir en JS (`listGroups`, `listTopicsWithCounts`).
+
 ## Orden de trabajo
 
 1. ✅ Scaffold: SvelteKit + Drizzle + Supabase Auth + deploy en Cloudflare.
 2. ✅ Motor de luces, balizas y sonidos con tests en Vitest.
 3. ✅ Importador del CSV.
 4. ✅ Simulacro y repetición espaciada.
-5. Panel del instructor (alta de alumnos, grupos, fichas, gestión de preguntas).
+5. ✅ Panel del instructor (alta de alumnos, grupos, fichas, gestión de preguntas).
 
 Fase 2: escenarios interactivos de rumbo y gobierno. Fase 3: vista 3D (Threlte), modo offline (PWA), varias escuelas (multi-tenant), app nativa (Capacitor).
 

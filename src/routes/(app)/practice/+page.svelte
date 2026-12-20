@@ -27,7 +27,7 @@
 				<select name="subject" required aria-label="Materia">
 					{#each data.subjects as s (s)}<option value={s}>{s}</option>{/each}
 				</select>
-				<Button>Empezar</Button>
+				<Button inline>Empezar</Button>
 			</form>
 		{:else}
 			<p class="hint">Todavía no hay materias cargadas.</p>
@@ -65,23 +65,12 @@
 		margin: 0;
 		font-size: 1.05rem;
 	}
-	.row {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.row :global(.btn) {
-		width: auto;
-	}
 	select {
 		flex: 1;
 		padding: 0.65rem 0.75rem;
 		border: 1px solid var(--color-border, #c8d2da);
 		border-radius: var(--radius, 0.5rem);
 		font: inherit;
-	}
-	.hint {
-		margin: 0;
-		opacity: 0.7;
 	}
 	.recent {
 		margin: 0;

@@ -11,7 +11,8 @@ export const CSV_COLUMNS = [
 	'codigo', 'pregunta', 'opcion_a', 'opcion_b', 'opcion_c', 'opcion_d', 'correcta',
 	'tema', 'tipo', 'respuesta', 'tolerancia', 'unidad', 'explicacion', 'visual'
 ] as const;
-type Column = (typeof CSV_COLUMNS)[number];
+export type CsvColumn = (typeof CSV_COLUMNS)[number];
+type Column = CsvColumn;
 const REQUIRED: Column[] = ['codigo', 'pregunta', 'tema'];
 const OPTION_COLUMNS = ['opcion_a', 'opcion_b', 'opcion_c', 'opcion_d'] as const;
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -95,7 +96,7 @@ export function parseQuestionCsv(text: string): ParsedQuestionCsv {
 	return { fileErrors: [], rows };
 }
 
-function parseRow(get: (c: Column) => string, line: number): CsvRow {
+function parseRow(get: (c: Column) => string, line: number, requireCode = true): CsvRow {
 	const errors: string[] = [];
 	const warnings: string[] = [];
 	const externalId = get('codigo');
@@ -103,7 +104,7 @@ function parseRow(get: (c: Column) => string, line: number): CsvRow {
 	const topicName = get('tema');
 	const typeRaw = get('tipo').toLowerCase() || 'choice';
 
-	if (!externalId) errors.push('Falta el código.');
+	if (!externalId && requireCode) errors.push('Falta el código.');
 	if (!prompt) errors.push('Falta la pregunta.');
 	if (!topicName) errors.push('Falta el tema.');
 	const type = (QUESTION_TYPES as readonly string[]).includes(typeRaw) ? (typeRaw as QuestionType) : null;
@@ -181,6 +182,14 @@ function parseRow(get: (c: Column) => string, line: number): CsvRow {
 				}
 			: null
 	};
+}
+
+/**
+ * The same validation for a question typed in the instructor panel (fields named like the CSV columns).
+ * The code is optional there: manual questions don't need one.
+ */
+export function validateQuestionFields(fields: Partial<Record<Column, string>>): CsvRow {
+	return parseRow((c) => clean(fields[c]), 0, false);
 }
 
 // ---------------------------------------------------------------------------

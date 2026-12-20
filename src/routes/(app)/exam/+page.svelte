@@ -36,7 +36,7 @@
 	{#if data.past.length}
 		<section class="stack">
 			<h2>Tus simulacros</h2>
-			<table>
+			<table class="table">
 				<tbody>
 					{#each data.past as p (p.id)}
 						<tr>
@@ -82,14 +82,6 @@
 	h2 {
 		margin: 0;
 		font-size: 1.05rem;
-	}
-	table {
-		border-collapse: collapse;
-		width: 100%;
-	}
-	td {
-		padding: 0.4rem 0.5rem 0.4rem 0;
-		border-bottom: 1px solid var(--color-border, #c8d2da);
 	}
 	.ok {
 		color: #1d5e33;

@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { page } from '$app/state';
+	import TopBar from '$lib/components/layout/TopBar.svelte';
+	import type { LayoutProps } from './$types';
 
-	let { children } = $props();
+	let { data, children }: LayoutProps = $props();
 
 	const links = [
 		{ href: '/', label: 'Inicio' },
@@ -9,58 +10,15 @@
 		{ href: '/review', label: 'Repaso' },
 		{ href: '/exam', label: 'Simulacro' }
 	];
-	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 </script>
 
-<header class="bar">
-	<nav>
-		{#each links as l (l.href)}
-			<a href={l.href} aria-current={active(l.href) ? 'page' : undefined}>{l.label}</a>
-		{/each}
-	</nav>
-	<form method="POST" action="/logout">
-		<button class="link">Salir</button>
-	</form>
-</header>
+<TopBar {links} aside={data.profile.role === 'student' ? null : { href: '/instructor', label: 'Panel' }} />
 
 <div class="content">
 	{@render children()}
 </div>
 
 <style>
-	.bar {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
-		padding: 0.75rem 1rem;
-		background: var(--color-primary, #0b3d5c);
-		color: var(--color-on-primary, #fff);
-	}
-	nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1rem;
-	}
-	a,
-	.link {
-		color: inherit;
-		text-decoration: none;
-		opacity: 0.8;
-		font: inherit;
-	}
-	a[aria-current='page'] {
-		opacity: 1;
-		font-weight: 700;
-		text-decoration: underline;
-		text-underline-offset: 0.3em;
-	}
-	.link {
-		background: none;
-		border: 0;
-		cursor: pointer;
-		padding: 0;
-	}
 	.content {
 		max-width: 48rem;
 		margin: 0 auto;

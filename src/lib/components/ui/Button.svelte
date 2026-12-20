@@ -3,13 +3,15 @@
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	type Props = HTMLButtonAttributes & {
-		variant?: 'primary' | 'secondary';
+		variant?: 'primary' | 'secondary' | 'danger';
+		/** As wide as its text instead of the full width. */
+		inline?: boolean;
 		children: Snippet;
 	};
-	let { variant = 'primary', type = 'submit', children, ...rest }: Props = $props();
+	let { variant = 'primary', type = 'submit', inline = false, children, ...rest }: Props = $props();
 </script>
 
-<button {type} class="btn btn-{variant}" {...rest}>{@render children()}</button>
+<button {type} class="btn btn-{variant}" class:inline {...rest}>{@render children()}</button>
 
 <style>
 	.btn {
@@ -29,6 +31,14 @@
 		background: transparent;
 		border-color: var(--color-border, #c8d2da);
 		color: inherit;
+	}
+	.btn-danger {
+		background: transparent;
+		border-color: #e3b4b0;
+		color: #8a1c13;
+	}
+	.inline {
+		width: auto;
 	}
 	.btn:disabled {
 		opacity: 0.6;
