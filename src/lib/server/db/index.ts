@@ -7,8 +7,8 @@ import * as schema from './schema';
  * DATABASE_URL must point to Supabase's pooler in transaction mode (port 6543) or to a
  * Hyperdrive binding. prepare:false is required by the transaction pooler.
  */
-export function createDb(url: string) {
-	const client = postgres(url, { prepare: false, max: 1 });
+export function createDb(url: string, { max = 1 } = {}) {
+	const client = postgres(url, { prepare: false, max });
 	return {
 		db: drizzle(client, { schema }),
 		close: () => client.end({ timeout: 5 })

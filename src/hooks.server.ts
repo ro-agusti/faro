@@ -1,14 +1,25 @@
 import { createServerClient } from '@supabase/ssr';
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
+import { dev } from '$app/environment';
 import { env as publicEnv } from '$env/dynamic/public';
 import { env } from '$env/dynamic/private';
 import { createDb } from '$lib/server/db';
 import { requireEnv } from '$lib/server/env';
 import { getProfile } from '$lib/server/services/access';
 
+// In development (Node) one client is kept between requests: opening a connection costs several
+// round trips to Supabase. Workers can't keep it, so production opens one per request.
+let devDb: ReturnType<typeof createDb> | undefined;
+
 const database: Handle = async ({ event, resolve }) => {
-	const { db, close } = createDb(requireEnv('DATABASE_URL', env.DATABASE_URL));
+	const url = requireEnv('DATABASE_URL', env.DATABASE_URL);
+	if (dev) {
+		devDb ??= createDb(url, { max: 4 });
+		event.locals.db = devDb.db;
+		return resolve(event);
+	}
+	const { db, close } = createDb(url);
 	event.locals.db = db;
 	try {
 		return await resolve(event);
