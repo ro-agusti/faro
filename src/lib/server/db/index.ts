@@ -9,8 +9,9 @@ import * as schema from './schema';
  * pooler (6543): it left queries hanging until the 2-minute statement timeout.
  * prepare:false works with both.
  */
-export function createDb(url: string, { max = 1 } = {}) {
-	const client = postgres(url, { prepare: false, max });
+export function createDb(url: string, { max = 1, idleTimeout = 0 } = {}) {
+	// idleTimeout (seconds, 0 = never): long-lived clients release connections they aren't using
+	const client = postgres(url, { prepare: false, max, idle_timeout: idleTimeout });
 	return {
 		db: drizzle(client, { schema }),
 		close: () => client.end({ timeout: 5 })

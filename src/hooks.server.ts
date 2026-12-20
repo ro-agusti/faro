@@ -11,14 +11,17 @@ import { getProfile } from '$lib/server/services/access';
 // In development (Node) one client is kept between requests: opening a connection costs several
 // round trips to Supabase. Workers can't keep it, so production opens one per request (through
 // Hyperdrive when the Worker has the binding, which makes that cheap).
-let devDb: ReturnType<typeof createDb> | undefined;
+// It lives on globalThis because Vite reloads this module on every edit: a module variable made a
+// new client each time and the old ones kept their connections, until Supabase's Session pooler
+// (15 clients) was full. Idle connections are also closed after 20 s.
+const devGlobal = globalThis as typeof globalThis & { __faroDevDb?: ReturnType<typeof createDb> };
 
 const database: Handle = async ({ event, resolve }) => {
 	// Hyperdrive only exists on Cloudflare: locally always DATABASE_URL
 	const url = requireEnv('DATABASE_URL', dev ? env.DATABASE_URL : databaseUrl(event.platform?.env, env.DATABASE_URL));
 	if (dev) {
-		devDb ??= createDb(url, { max: 4 });
-		event.locals.db = devDb.db;
+		devGlobal.__faroDevDb ??= createDb(url, { max: 2, idleTimeout: 20 });
+		event.locals.db = devGlobal.__faroDevDb.db;
 		return resolve(event);
 	}
 	const { db, close } = createDb(url);
