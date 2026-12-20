@@ -7,6 +7,10 @@
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
+	},
+	// Logs in the dashboard (Workers & Pages → faro → Logs); handleError writes the real cause there
+	"observability": {
+		"logs": { "enabled": true, "invocation_logs": true }
 	}
 	// Secrets (not here): wrangler secret put DATABASE_URL
 }
