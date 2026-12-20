@@ -23,7 +23,9 @@ Tablero de diseño (fuente de verdad visual): https://claude.ai/artifact/5kTuCo9
   - Migraciones en `drizzle/` (`npm run db:generate` → revisar el SQL → `npm run db:migrate`; drizzle-kit lee `.env` solo). `DIRECT_DATABASE_URL` apunta al **Session pooler** (puerto 5432): el host directo `db.<ref>.supabase.co` es solo IPv6.
   - Las tablas se declaran con `appTable` (no `pgTable`): activa **RLS sin políticas**, así la API pública de Supabase (la clave publicable viaja al navegador) no lee ni escribe nada. Drizzle entra como dueño de las tablas y saltea RLS.
   - `auth.users` es de Supabase: el esquema solo la declara para la FK de `profiles`. La primera migración se editó para no crearla; si drizzle-kit alguna vez genera `CREATE TABLE "auth"."users"` o `CREATE SCHEMA "auth"`, sacarlo del SQL antes de migrar.
-- Deploy en **Cloudflare Workers** (`@sveltejs/adapter-cloudflare`, `nodejs_compat`). En runtime, un cliente `postgres` por request contra el **pooler de Supabase en modo transacción** (puerto 6543, `prepare: false`). Más adelante, Hyperdrive.
+- Deploy en **Cloudflare Workers** (`@sveltejs/adapter-cloudflare`, `nodejs_compat`). En runtime, un cliente `postgres` por request (`prepare: false`) a través de **Hyperdrive** (binding `HYPERDRIVE` en `wrangler.jsonc`, config `faro-db`), que mantiene abiertas las conexiones al **Session pooler** de Supabase (São Paulo, puerto 5432) y las comparte. Sin el binding usa `DATABASE_URL` (`databaseUrl` en `db/index.ts`). **No usar el Transaction pooler (6543)**: dejaba consultas colgadas hasta el timeout de 2 minutos.
+  - En desarrollo la app usa siempre `DATABASE_URL`, con un solo cliente reutilizado entre requests. El emulador de Cloudflare igual exige una conexión local para `HYPERDRIVE`: `vite.config.ts` le pasa `DATABASE_URL` (`CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`).
+  - Si cambia la base (otra región, otra contraseña): `npx wrangler hyperdrive update e7d8351982db495ebaea77250807daf9 --connection-string=...` y el secret `DATABASE_URL`.
 - Repetición espaciada con `ts-fsrs`. Tests con Vitest.
 
 ## Acceso (auth)
