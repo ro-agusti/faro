@@ -108,10 +108,15 @@
 		display: flex;
 		gap: 0.75rem;
 		align-items: center;
-		padding: 0.75rem;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+		border: 1px solid transparent;
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		box-shadow: var(--shadow);
 		cursor: pointer;
+	}
+	.option:hover {
+		border-color: var(--color-border);
 	}
 	.option input {
 		position: absolute;
@@ -121,25 +126,26 @@
 	.letter {
 		display: grid;
 		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
+		width: 2.25rem;
+		height: 2.25rem;
 		flex: none;
-		border-radius: 50%;
-		border: 1px solid var(--color-border, #c8d2da);
+		border-radius: var(--radius-pill);
+		background: var(--color-primary-soft);
+		color: var(--color-primary);
 		font-weight: 600;
 		font-size: 0.9rem;
 	}
 	.option:has(input:checked) {
-		border-color: var(--color-primary, #0b3d5c);
-		box-shadow: 0 0 0 1px var(--color-primary, #0b3d5c);
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 1px var(--color-primary);
 	}
 	.option:has(input:checked) .letter {
-		background: var(--color-primary, #0b3d5c);
-		border-color: var(--color-primary, #0b3d5c);
-		color: var(--color-on-primary, #fff);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-on-primary);
 	}
 	.option:has(input:focus-visible) {
-		outline: 2px solid var(--color-primary, #0b3d5c);
+		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}
 	.locked .option {
@@ -167,20 +173,20 @@
 	.numeric input {
 		width: 10rem;
 		padding: 0.65rem 0.75rem;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
 		font: inherit;
 	}
 	.paper {
 		margin: 0;
 		padding: 0.75rem;
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius);
 		background: #fff6dc;
 		font-weight: 600;
 	}
 	.feedback {
 		padding: 0.75rem;
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius);
 		background: #eef1f3;
 	}
 	.feedback.ok {

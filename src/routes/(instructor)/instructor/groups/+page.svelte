@@ -13,19 +13,21 @@
 	<h1>Grupos</h1>
 
 	{#if data.groups.length}
-		<table class="table">
-			<thead><tr><th>Grupo</th><th class="num">Alumnos</th><th>Examen</th><th>Instructor</th></tr></thead>
-			<tbody>
-				{#each data.groups as g (g.id)}
-					<tr>
-						<td><a href="/instructor/groups/{g.id}">{g.name}</a></td>
-						<td class="num">{g.students}</td>
-						<td>{g.examDate ? dateFmt.format(new Date(g.examDate)) : '—'}</td>
-						<td>{g.instructorId ? (staffName[g.instructorId] ?? '—') : '—'}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
+		<div class="table-wrap">
+			<table class="table">
+				<thead><tr><th>Grupo</th><th class="num">Alumnos</th><th>Examen</th><th>Instructor</th></tr></thead>
+				<tbody>
+					{#each data.groups as g (g.id)}
+						<tr>
+							<td><a href="/instructor/groups/{g.id}">{g.name}</a></td>
+							<td class="num">{g.students}</td>
+							<td>{g.examDate ? dateFmt.format(new Date(g.examDate)) : '—'}</td>
+							<td>{g.instructorId ? (staffName[g.instructorId] ?? '—') : '—'}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{:else}
 		<p class="hint">Todavía no hay grupos.</p>
 	{/if}

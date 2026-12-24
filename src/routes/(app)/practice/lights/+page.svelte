@@ -73,8 +73,8 @@
 	}
 	.step {
 		padding: 0.55rem 0.85rem;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
 		text-decoration: none;
 		color: inherit;
 	}

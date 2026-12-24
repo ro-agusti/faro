@@ -36,19 +36,21 @@
 	{#if data.past.length}
 		<section class="stack">
 			<h2>Tus simulacros</h2>
-			<table class="table">
-				<tbody>
-					{#each data.past as p (p.id)}
-						<tr>
-							<td>{dateFmt.format(new Date(p.startedAt))}</td>
-							<td>{p.category ? CATEGORY_LABEL[p.category] : ''}</td>
-							<td>{p.score ?? 0} %</td>
-							<td class:ok={p.passed} class:ko={!p.passed}>{p.passed ? 'Aprobado' : 'No aprobado'}</td>
-							<td><a href="/exam/{p.id}/result">Ver</a></td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
+			<div class="table-wrap">
+				<table class="table">
+					<tbody>
+						{#each data.past as p (p.id)}
+							<tr>
+								<td>{dateFmt.format(new Date(p.startedAt))}</td>
+								<td>{p.category ? CATEGORY_LABEL[p.category] : ''}</td>
+								<td>{p.score ?? 0} %</td>
+								<td class:ok={p.passed} class:ko={!p.passed}>{p.passed ? 'Aprobado' : 'No aprobado'}</td>
+								<td><a href="/exam/{p.id}/result">Ver</a></td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		</section>
 	{/if}
 </main>
@@ -61,15 +63,15 @@
 	}
 	.tabs a {
 		padding: 0.35rem 0.85rem;
-		border: 1px solid var(--color-border, #c8d2da);
+		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: inherit;
 		text-decoration: none;
 	}
 	.tabs a[aria-current='page'] {
-		background: var(--color-primary, #0b3d5c);
-		border-color: var(--color-primary, #0b3d5c);
-		color: var(--color-on-primary, #fff);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-on-primary);
 	}
 	.facts {
 		display: flex;

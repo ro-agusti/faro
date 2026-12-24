@@ -145,8 +145,16 @@ Cómo está armado:
 - **Estadísticas** (`services/stats.ts`): últimos 30 días; por alumno (respondidas, % de acierto, último simulacro) y temas flojos (`item->>'topicId'` del snapshot, así cuentan también las del motor; mínimo 5 respuestas por tema).
 - **Contenido** (`services/topics.ts`, `services/question-admin.ts`): fichas en markdown y preguntas. El formulario de pregunta usa los nombres de columna del CSV y la misma validación que el importador (`validateQuestionFields`), con vista previa del código `visual`. Las preguntas nuevas quedan con `source = manual`. Editar a mano una pregunta del CSV está permitido, pero reimportar el mismo código la pisa.
 - **Simulacro** (`/instructor/exam`): formato por categoría en `exam_configs` (`parseExamConfigForm`, `saveExamConfig`); la distribución viene en campos `dist:<materia>` y no puede sumar más que el total.
-- UI compartida: `TopBar` (barra del alumno y del panel), `SelectField`, `TextAreaField`, `Badge`, `Button` (`inline`, `danger`) y las clases `.table`, `.row`, `.hint` de `app.css`.
+- UI compartida: `SelectField`, `TextAreaField`, `Badge`, `Button` (`inline`, `danger`, `icon`) y las clases de `app.css` (`.page`, `.card`, `.actions`, `.tiles`, `.icon-circle`, `.table`, `.row`, `.hint`, `.field`; los campos de formulario tienen estilo global).
 - Drizzle: en una subconsulta correlacionada con `sql` sobre un select de una sola tabla, la columna sale sin calificar y compara contra la tabla equivocada. Para conteos por fila usar una consulta agrupada aparte y unir en JS (`listGroups`, `listTopicsWithCounts`).
+
+## UI
+
+- Moderna y simple: fondo gris suave (`--color-bg`), tarjetas blancas con radio grande (`--radius`) y sombra suave; botones, campos y chips en forma de pastilla (`--radius-pill`). Todo sale de las variables de `app.css`.
+- `layout/AppShell.svelte` (lo usan los layouts del alumno y del panel): logo arriba (lleva al inicio del área), menú con ícono + nombre + una línea que explica para qué sirve (`NavLink` en `$lib/nav.ts`; `activeHref` marca el más profundo). En escritorio (≥1024 px) es una columna a la **derecha** (`side="left"` la pasa a la izquierda); en celular y tablet es un cajón que abre la hamburguesa. El cajón es un `popover` nativo: anda sin JS y se cierra con Esc, tocando afuera o al navegar.
+- Botones y links "didácticos": `ui/ActionCard.svelte` (ícono, título, qué pasa al tocarlo y flecha; link con `href` o form con `action`; `featured` = lo principal de la página). `engine/ExploreCards.svelte` agrupa los tres exploradores.
+- `layout/PageHeader.svelte`: título y una línea que dice para qué es la página.
+- Íconos: `ui/Icon.svelte` con los trazos de `ui/icons.ts` (estilo Lucide, sin dependencia). Para sumar uno, agregá su `path` ahí.
 
 ## Orden de trabajo
 

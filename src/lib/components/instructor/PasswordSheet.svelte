@@ -43,7 +43,7 @@
 <style>
 	.sheet {
 		padding: 1rem;
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius);
 		background: #fff6dc;
 	}
 	p {
@@ -61,8 +61,8 @@
 		gap: 0.15rem;
 		padding: 0.6rem 0.75rem;
 		background: #fff;
-		border: 1px dashed var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		border: 1px dashed var(--color-border);
+		border-radius: var(--radius);
 		break-inside: avoid;
 	}
 	code {
@@ -77,8 +77,8 @@
 		padding: 0.45rem 0.8rem;
 		font: inherit;
 		background: #fff;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
 		cursor: pointer;
 	}
 	@media print {

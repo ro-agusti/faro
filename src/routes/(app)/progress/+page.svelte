@@ -1,6 +1,7 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import ActionCard from '$lib/components/ui/ActionCard.svelte';
 	import { CATEGORY_LABEL } from '$lib/quiz/labels';
 	import type { PageProps } from './$types';
 
@@ -19,8 +20,8 @@
 		accuracy >= 80 ? { tone: 'success' as const, label: 'Bien' } : accuracy >= 50 ? { tone: 'info' as const, label: 'A reforzar' } : { tone: 'error' as const, label: 'Flojo' };
 </script>
 
-<main class="stack">
-	<h1>Tu progreso</h1>
+<main class="page">
+	<PageHeader title="Tu progreso" hint="Cuánto practicaste, qué tenés firme y qué conviene reforzar." />
 
 	<ul class="tiles">
 		<li>
@@ -39,28 +40,28 @@
 
 	<section class="stack" aria-labelledby="actividad">
 		<h2 id="actividad">Últimas 2 semanas</h2>
-		<div class="chart" role="img" aria-label="Preguntas respondidas por día en las últimas 2 semanas">
+		<div class="card"><div class="chart" role="img" aria-label="Preguntas respondidas por día en las últimas 2 semanas">
 			{#each data.activity as d (d.day)}
 				<div class="day" title="{fullDay.format(asDate(d.day))}: {plural(d.answered, 'pregunta', 'preguntas')}">
 					<div class="bar" class:empty={d.answered === 0} style:height="{(d.answered / maxDay) * 100}%"></div>
 					<span>{weekday.format(asDate(d.day))}</span>
 				</div>
 			{/each}
-		</div>
+		</div></div>
 	</section>
 
 	{#if data.due > 0 || data.mistakes > 0}
-		<section class="row next">
+		<section class="actions">
 			{#if data.due > 0}
-				<a class="pill" href="/review">Repaso del día: {plural(data.due, 'pregunta', 'preguntas')}</a>
+				<ActionCard href="/review" icon="repeat" title="Repaso del día" description={`Te toca repasar ${plural(data.due, 'pregunta', 'preguntas')}.`} featured />
 			{/if}
 			{#if data.mistakes > 0}
-				<form method="POST" action="/practice?/mistakes">
-					<Button inline variant="secondary">
-						Repasar {data.mistakes >= data.mistakesCap ? `${data.mistakesCap} o más` : data.mistakes}
-						{data.mistakes === 1 ? 'pregunta que erraste' : 'preguntas que erraste'}
-					</Button>
-				</form>
+				<ActionCard
+					action="/practice?/mistakes"
+					icon="mistake"
+					title="Tus errores"
+					description={`Volvé a ${data.mistakes >= data.mistakesCap ? `${data.mistakesCap} o más` : data.mistakes} ${data.mistakes === 1 ? 'pregunta que erraste' : 'preguntas que erraste'}.`}
+				/>
 			{/if}
 		</section>
 	{/if}
@@ -69,7 +70,7 @@
 		<h2 id="temas">Por tema</h2>
 		{#if data.topics.length}
 			<p class="hint">Últimos {data.windowDays} días, de lo más flojo a lo mejor. Con menos de {data.minAnswers} respuestas todavía no hay datos suficientes.</p>
-			<ul class="topics">
+			<ul class="topics card">
 				{#each data.topics as t (t.topicId)}
 					<li>
 						<div class="topic-head">
@@ -121,35 +122,9 @@
 </main>
 
 <style>
-	h1,
 	h2 {
 		margin: 0;
-	}
-	h2 {
 		font-size: 1.1rem;
-	}
-	.tiles {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: 0.75rem;
-	}
-	.tiles li {
-		display: grid;
-		gap: 0.15rem;
-		padding: 0.9rem 1rem;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
-	}
-	.tiles strong {
-		font-size: 1.6rem;
-		color: var(--color-primary, #0b3d5c);
-	}
-	.tiles span {
-		font-size: 0.85rem;
-		opacity: 0.8;
 	}
 	.chart {
 		display: grid;
@@ -173,27 +148,16 @@
 		align-self: end;
 		min-height: 3px;
 		border-radius: 3px 3px 0 0;
-		background: var(--color-primary, #0b3d5c);
+		background: var(--color-primary);
 	}
 	.bar.empty {
-		background: var(--color-border, #c8d2da);
-	}
-	.next {
-		align-items: center;
-	}
-	.pill {
-		padding: 0.55rem 0.9rem;
-		border-radius: var(--radius, 0.5rem);
-		background: var(--color-primary, #0b3d5c);
-		color: var(--color-on-primary, #fff);
-		text-decoration: none;
+		background: var(--color-border);
 	}
 	.topics {
 		list-style: none;
 		margin: 0;
-		padding: 0;
 		display: grid;
-		gap: 0.9rem;
+		gap: 1.1rem;
 	}
 	.topic-head,
 	.topic-foot {
@@ -232,7 +196,7 @@
 		padding: 0;
 		font: inherit;
 		font-size: 0.9rem;
-		color: var(--color-primary, #0b3d5c);
+		color: var(--color-primary);
 		text-decoration: underline;
 		cursor: pointer;
 	}

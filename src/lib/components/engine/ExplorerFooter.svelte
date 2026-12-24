@@ -20,6 +20,6 @@
 	footer {
 		align-items: center;
 		padding-top: 0.5rem;
-		border-top: 1px solid var(--color-border, #c8d2da);
+		border-top: 1px solid var(--color-border);
 	}
 </style>

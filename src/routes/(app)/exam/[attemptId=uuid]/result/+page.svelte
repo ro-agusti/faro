@@ -49,7 +49,7 @@
 	.verdict {
 		text-align: center;
 		padding: 1.5rem 1rem;
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius);
 	}
 	.verdict.ok {
 		background: #e3f4e8;
@@ -79,6 +79,6 @@
 	}
 	article {
 		padding-bottom: 1.25rem;
-		border-bottom: 1px solid var(--color-border, #c8d2da);
+		border-bottom: 1px solid var(--color-border);
 	}
 </style>

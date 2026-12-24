@@ -56,8 +56,8 @@
 	}
 	.sounds li {
 		padding: 0.8rem;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
 		align-content: space-between;
 	}
 	.head {
@@ -68,6 +68,6 @@
 		font-size: 1.4rem;
 		font-weight: 700;
 		letter-spacing: 0.15em;
-		color: var(--color-primary, #0b3d5c);
+		color: var(--color-primary);
 	}
 </style>

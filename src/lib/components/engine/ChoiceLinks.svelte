@@ -30,18 +30,18 @@
 	}
 	a {
 		padding: 0.4rem 0.75rem;
-		border: 1px solid var(--color-border, #c8d2da);
+		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: inherit;
 		text-decoration: none;
 		font-size: 0.95rem;
 	}
 	a:hover {
-		border-color: var(--color-primary, #0b3d5c);
+		border-color: var(--color-primary);
 	}
 	a[aria-current='true'] {
-		background: var(--color-primary, #0b3d5c);
-		border-color: var(--color-primary, #0b3d5c);
-		color: var(--color-on-primary, #fff);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-on-primary);
 	}
 </style>

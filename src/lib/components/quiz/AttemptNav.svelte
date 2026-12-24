@@ -31,7 +31,7 @@
 		place-items: center;
 		width: 2rem;
 		height: 2rem;
-		border: 1px solid var(--color-border, #c8d2da);
+		border: 1px solid var(--color-border);
 		border-radius: 0.35rem;
 		font-size: 0.85rem;
 		text-decoration: none;
@@ -49,7 +49,7 @@
 		border-color: #b3261e;
 	}
 	.current {
-		outline: 2px solid var(--color-primary, #0b3d5c);
+		outline: 2px solid var(--color-primary);
 		outline-offset: 1px;
 		font-weight: 700;
 	}

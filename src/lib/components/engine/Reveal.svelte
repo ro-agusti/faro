@@ -27,8 +27,8 @@
 <style>
 	.reveal {
 		padding: 0.9rem 1rem;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
 	}
 	summary {
 		cursor: pointer;
