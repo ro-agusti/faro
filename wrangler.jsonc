@@ -1,5 +1,5 @@
 {
-	"name": "faro",
+	"name": "labarca",
 	"main": ".svelte-kit/cloudflare/_worker.js",
 	"compatibility_date": "2026-12-01",
 	// postgres.js needs Node APIs (net, crypto) in Workers
