@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import { SCHOOL_NAME } from '$lib/brand';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { activeHref, type NavLink } from '$lib/nav';
 
@@ -33,7 +34,7 @@
 
 <div class="shell" class:left={side === 'left'} style:--content-width={width}>
 	<header class="bar">
-		<a class="brand" href={home}><img src="/logo.svg" alt="" /><span>Faro</span></a>
+		<a class="brand" href={home}><img src="/logo.svg" alt="" /><span>{SCHOOL_NAME}</span></a>
 		<button type="button" class="round" popovertarget="app-menu" aria-label="Abrir el menú">
 			<Icon name="menu" />
 		</button>
@@ -45,7 +46,7 @@
 
 	<nav id="app-menu" class="menu" popover="auto" aria-label="Menú" bind:this={drawer}>
 		<div class="menu-head">
-			<a class="brand" href={home} title="Ir al inicio"><img src="/logo.svg" alt="" /><span>Faro</span></a>
+			<a class="brand" href={home} title="Ir al inicio"><img src="/logo.svg" alt="" /><span>{SCHOOL_NAME}</span></a>
 			<button type="button" class="round close" popovertarget="app-menu" popovertargetaction="hide" aria-label="Cerrar el menú">
 				<Icon name="close" />
 			</button>
