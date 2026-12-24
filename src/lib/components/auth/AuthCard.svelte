@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Alert from '$lib/components/ui/Alert.svelte';
+	import { SCHOOL_NAME } from '$lib/brand';
 
 	type Props = { title: string; error?: string | null; children: Snippet };
 	let { title, error, children }: Props = $props();
@@ -8,7 +9,7 @@
 
 <main class="auth">
 	<section class="card">
-		<div class="brand"><img src="/logo.svg" alt="" /><span>Faro</span></div>
+		<div class="brand"><img src="/logo.svg" alt="" /><span>{SCHOOL_NAME}</span></div>
 		<h1>{title}</h1>
 		<Alert message={error} />
 		{@render children()}
