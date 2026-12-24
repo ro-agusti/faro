@@ -2,14 +2,140 @@
 :root {
 	--color-primary: #0b3d5c;
 	--color-on-primary: #ffffff;
-	--color-border: #c8d2da;
-	--radius: 0.5rem;
-	font-family: system-ui, sans-serif;
+	/* Light tint of the primary: icon circles, highlighted surfaces */
+	--color-primary-soft: #e3eef5;
+	/* Second color (avatar, small accents) */
+	--color-accent: #e0703a;
+	--color-bg: #eef2f6;
+	--color-surface: #ffffff;
+	--color-border: #dbe3ea;
+	--color-muted: #5b6b78;
+	/* Cards and panels; buttons, fields and chips are pills */
+	--radius: 1.25rem;
+	--radius-pill: 999px;
+	--shadow: 0 1px 2px rgb(16 40 60 / 0.06), 0 4px 16px rgb(16 40 60 / 0.06);
+	--shadow-lg: 0 12px 40px rgb(16 40 60 / 0.18);
+	font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	color: #13212b;
+	background: var(--color-bg);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 body {
 	margin: 0;
+	line-height: 1.45;
+}
+
+h1 {
+	margin: 0;
+	font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+	letter-spacing: -0.02em;
+}
+
+a {
+	color: var(--color-primary);
+}
+
+/* White rounded panel: groups content on the gray background */
+.card {
+	padding: 1.25rem;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	box-shadow: var(--shadow);
+}
+
+/* An icon in a soft circle (menu, ActionCard, section titles) */
+.icon-circle {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 3rem;
+	height: 3rem;
+	border-radius: var(--radius-pill);
+	background: var(--color-primary-soft);
+	color: var(--color-primary);
+}
+
+/* Big numbers in white boxes (<ul class="tiles"><li><strong>24</strong> alumnos</li>) */
+.tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tiles li:not(:has(> a)),
+.tiles li > a {
+	display: grid;
+	gap: 0.15rem;
+	height: 100%;
+	padding: 1.1rem 1.25rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	box-shadow: var(--shadow);
+	color: var(--color-muted);
+	font-size: 0.9rem;
+	text-decoration: none;
+}
+.tiles a:hover {
+	border-color: var(--color-primary);
+}
+.tiles strong {
+	font-size: 2rem;
+	line-height: 1.1;
+	color: var(--color-primary);
+}
+
+/* A grid of ActionCards */
+.actions {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	gap: 0.75rem;
+}
+
+/* A label with its control (TextField, SelectField, TextAreaField) */
+.field {
+	display: grid;
+	gap: 0.35rem;
+	font-size: 0.95rem;
+	font-weight: 500;
+}
+
+/* Form controls: pill fields, rounded text areas */
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select,
+textarea {
+	padding: 0.7rem 1.1rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-pill);
+	background: var(--color-surface);
+	color: inherit;
+	font: inherit;
+}
+textarea {
+	border-radius: var(--radius);
+	resize: vertical;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+/* A page's <main>: its sections, a bit apart */
+.page {
+	display: grid;
+	gap: 1.25rem;
 }
 
 /* Vertical layout utility shared by forms and lists */
@@ -22,7 +148,7 @@ body {
 .hint {
 	margin: 0;
 	font-size: 0.9rem;
-	opacity: 0.7;
+	color: var(--color-muted);
 }
 
 /* Horizontal group of controls */
@@ -36,6 +162,9 @@ body {
 /* Data tables (instructor panel, lists) */
 .table-wrap {
 	overflow-x: auto;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	box-shadow: var(--shadow);
 }
 .table {
 	width: 100%;
@@ -44,13 +173,17 @@ body {
 }
 .table th,
 .table td {
-	padding: 0.5rem;
-	border-bottom: 1px solid var(--color-border, #c8d2da);
+	padding: 0.65rem 0.9rem;
+	border-bottom: 1px solid var(--color-border);
 	text-align: left;
 	vertical-align: top;
 }
+.table tr:last-child td {
+	border-bottom: 0;
+}
 .table th {
 	font-weight: 600;
+	color: var(--color-muted);
 	white-space: nowrap;
 }
 .table .num {

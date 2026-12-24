@@ -91,11 +91,8 @@
 	}
 	input {
 		width: 5rem;
-		padding: 0.4rem 0.5rem;
-		font: inherit;
+		padding: 0.4rem 0.75rem;
 		text-align: right;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
 	}
 	.over {
 		color: #8a1c13;

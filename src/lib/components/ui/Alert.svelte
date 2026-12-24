@@ -11,7 +11,7 @@
 	.alert {
 		margin: 0;
 		padding: 0.65rem 0.75rem;
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius);
 		font-size: 0.9rem;
 	}
 	.alert-error {

@@ -48,8 +48,9 @@
 
 <style>
 	.visual {
+		max-width: 40rem;
 		margin: 0;
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius);
 		overflow: hidden;
 		line-height: 0;
 	}
@@ -66,6 +67,6 @@
 		top: 0.375rem;
 		height: 0.5rem;
 		border-radius: 999px;
-		background: var(--color-primary, #0b3d5c);
+		background: var(--color-primary);
 	}
 </style>

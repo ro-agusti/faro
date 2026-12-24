@@ -191,7 +191,7 @@
 	}
 	.filters button {
 		padding: 0.35rem 0.75rem;
-		border: 1px solid var(--color-border, #c8d2da);
+		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		background: transparent;
 		font: inherit;
@@ -199,9 +199,9 @@
 		cursor: pointer;
 	}
 	.filters button.active {
-		background: var(--color-primary, #0b3d5c);
-		border-color: var(--color-primary, #0b3d5c);
-		color: var(--color-on-primary, #fff);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-on-primary);
 	}
 	.prompt {
 		min-width: 18rem;

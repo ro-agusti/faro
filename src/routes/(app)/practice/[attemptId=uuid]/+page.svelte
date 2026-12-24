@@ -73,7 +73,7 @@
 	}
 	.summary {
 		padding: 1rem;
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius);
 		background: #e8f1f8;
 	}
 	.summary h2,

@@ -1,13 +1,15 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/layout/PageHeader.svelte';
 	import WeakTopics from '$lib/components/instructor/WeakTopics.svelte';
+	import ActionCard from '$lib/components/ui/ActionCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const dateFmt = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'UTC' });
 </script>
 
-<main class="stack">
-	<h1>Panel del instructor</h1>
+<main class="page">
+	<PageHeader title="Panel del instructor" hint="Cómo vienen tus alumnos y qué podés hacer desde acá." />
 
 	<ul class="tiles">
 		<li><a href="/instructor/students"><strong>{data.totals.students}</strong> alumnos</a></li>
@@ -19,38 +21,42 @@
 	</ul>
 
 	<section class="stack">
+		<h2>Qué querés hacer</h2>
+		<div class="actions two">
+			<ActionCard href="/instructor/students" icon="user" title="Crear cuentas" description="Pegá una lista de emails y repartí las contraseñas temporales." featured />
+			<ActionCard href="/instructor/content" icon="book" title="Fichas y preguntas" description="Escribí la teoría de cada tema y editá las preguntas." />
+			<ActionCard href="/instructor/content/import" icon="upload" title="Importar CSV" description="Subí un banco de preguntas desde una planilla." />
+			<ActionCard href="/instructor/exam" icon="clipboard" title="Formato del simulacro" description="Cantidad de preguntas, tiempo y % para aprobar." />
+		</div>
+	</section>
+
+	<section class="stack">
 		<h2>Temas con más errores</h2>
-		<WeakTopics topics={data.weak} windowDays={data.windowDays} />
+		<div class="card"><WeakTopics topics={data.weak} windowDays={data.windowDays} /></div>
 	</section>
 
 	<section class="stack">
 		<div class="row"><h2>Grupos</h2><a href="/instructor/groups">Administrar</a></div>
 		{#if data.groups.length}
-			<table class="table">
-				<thead><tr><th>Grupo</th><th class="num">Alumnos</th><th>Examen</th></tr></thead>
-				<tbody>
-					{#each data.groups as g (g.id)}
-						<tr>
-							<td><a href="/instructor/groups/{g.id}">{g.name}</a></td>
-							<td class="num">{g.students}</td>
-							<td>{g.examDate ? dateFmt.format(new Date(g.examDate)) : '—'}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
+			<div class="table-wrap">
+				<table class="table">
+					<thead><tr><th>Grupo</th><th class="num">Alumnos</th><th>Examen</th></tr></thead>
+					<tbody>
+						{#each data.groups as g (g.id)}
+							<tr>
+								<td><a href="/instructor/groups/{g.id}">{g.name}</a></td>
+								<td class="num">{g.students}</td>
+								<td>{g.examDate ? dateFmt.format(new Date(g.examDate)) : '—'}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		{:else}
 			<p class="hint">Todavía no hay grupos. <a href="/instructor/groups">Creá el primero</a>.</p>
 		{/if}
 	</section>
 
-	<section class="stack">
-		<h2>Contenido</h2>
-		<p class="row">
-			<a href="/instructor/content">Fichas y preguntas</a>
-			<a href="/instructor/content/import">Importar CSV</a>
-			<a href="/instructor/exam">Formato del simulacro</a>
-		</p>
-	</section>
 </main>
 
 <style>
@@ -58,26 +64,10 @@
 		margin: 0;
 		font-size: 1.15rem;
 	}
-	.tiles {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
+	.two {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 	}
-	.tiles a {
-		display: block;
-		padding: 1rem;
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
-		color: inherit;
-		text-decoration: none;
-	}
-	.tiles strong {
-		display: block;
-		font-size: 1.8rem;
-	}
+
 	.row {
 		justify-content: space-between;
 	}

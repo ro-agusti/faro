@@ -65,8 +65,8 @@
 		align-items: start;
 	}
 	fieldset {
-		border: 1px solid var(--color-border, #c8d2da);
-		border-radius: var(--radius, 0.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
 		padding: 0.5rem 0.75rem 0.75rem;
 	}
 </style>

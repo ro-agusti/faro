@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUOYS, buoyLightCode } from './buoys';
+import { BUOY_MEANING, describeBuoy, soundNotation } from './labels';
 import { lightTimeline } from './rhythm';
 import { BUOY_KINDS, parseVisual } from './visual';
 
@@ -50,5 +51,31 @@ describe('IALA región B', () => {
 		for (const k of ['cardinal_n', 'cardinal_e', 'cardinal_s', 'cardinal_w'] as const) expect(BUOYS[k].light.colors).toEqual(['white']);
 		const codes = BUOY_KINDS.map(buoyLightCode);
 		expect(new Set(codes).size).toBe(codes.length);
+	});
+});
+
+describe('describeBuoy', () => {
+	it('describes shape, colors in order, topmark and light', () => {
+		expect(describeBuoy('cardinal_e')).toEqual({
+			shape: 'de castillete o espeque',
+			colors: 'negra, amarilla y negra, en bandas horizontales de arriba hacia abajo',
+			topmark: 'dos conos unidos por la base, negra',
+			light: 'Centelleante (3), blanca, cada 10 s'
+		});
+		expect(describeBuoy('safe_water').colors).toBe('roja y blanca, en franjas verticales');
+		expect(describeBuoy('lateral_stbd')).toMatchObject({ shape: 'cónica', colors: 'roja' });
+	});
+
+	it('has a meaning for every buoy; región B: red to starboard entering port', () => {
+		for (const kind of BUOY_KINDS) expect(BUOY_MEANING[kind].length).toBeGreaterThan(10);
+		expect(BUOY_MEANING.lateral_stbd).toContain('dejala por estribor');
+		expect(BUOYS.lateral_stbd.paint).toEqual(['red']);
+	});
+});
+
+describe('soundNotation', () => {
+	it('writes short blasts as dots and long ones as dashes', () => {
+		expect(soundNotation('LSS')).toBe('— · ·');
+		expect(soundNotation('S')).toBe('·');
 	});
 });

@@ -8,6 +8,8 @@
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
 	},
+	// Connection pool to Supabase (Session pooler, São Paulo): src/lib/server/db/index.ts uses it when present
+	"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "e7d8351982db495ebaea77250807daf9" }],
 	// Logs in the dashboard (Workers & Pages → faro → Logs); handleError writes the real cause there
 	"observability": {
 		"logs": { "enabled": true, "invocation_logs": true }

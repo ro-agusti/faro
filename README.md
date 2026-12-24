@@ -56,7 +56,13 @@ npm run build && npx wrangler deploy
 
 `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API) la usa solo el servidor para crear cuentas con contraseña temporal desde el panel. Nunca con prefijo `PUBLIC_`.
 
-`DATABASE_URL` tiene que ser el pooler de Supabase en modo transacción (puerto 6543). Más adelante se puede cambiar por Hyperdrive.
+`DATABASE_URL` es el **Session pooler** de Supabase (puerto 5432), no el de modo transacción (6543). En producción la app se conecta a través de **Hyperdrive** (binding `HYPERDRIVE` en `wrangler.jsonc`), que mantiene las conexiones abiertas; se creó con:
+
+```bash
+npx wrangler hyperdrive create faro-db --connection-string="<el Session pooler de Supabase>"
+```
+
+Si la base cambia, actualizalo con `npx wrangler hyperdrive update <id> --connection-string=...` y cambiá también el secret `DATABASE_URL`.
 
 ## Cómo funciona el acceso
 

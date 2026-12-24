@@ -1,14 +1,30 @@
 import { createServerClient } from '@supabase/ssr';
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
+import { dev } from '$app/environment';
 import { env as publicEnv } from '$env/dynamic/public';
 import { env } from '$env/dynamic/private';
-import { createDb } from '$lib/server/db';
+import { createDb, databaseUrl } from '$lib/server/db';
 import { requireEnv } from '$lib/server/env';
 import { getProfile } from '$lib/server/services/access';
 
+// In development (Node) one client is kept between requests: opening a connection costs several
+// round trips to Supabase. Workers can't keep it, so production opens one per request (through
+// Hyperdrive when the Worker has the binding, which makes that cheap).
+// It lives on globalThis because Vite reloads this module on every edit: a module variable made a
+// new client each time and the old ones kept their connections, until Supabase's Session pooler
+// (15 clients) was full. Idle connections are also closed after 20 s.
+const devGlobal = globalThis as typeof globalThis & { __faroDevDb?: ReturnType<typeof createDb> };
+
 const database: Handle = async ({ event, resolve }) => {
-	const { db, close } = createDb(requireEnv('DATABASE_URL', env.DATABASE_URL));
+	// Hyperdrive only exists on Cloudflare: locally always DATABASE_URL
+	const url = requireEnv('DATABASE_URL', dev ? env.DATABASE_URL : databaseUrl(event.platform?.env, env.DATABASE_URL));
+	if (dev) {
+		devGlobal.__faroDevDb ??= createDb(url, { max: 2, idleTimeout: 20 });
+		event.locals.db = devGlobal.__faroDevDb.db;
+		return resolve(event);
+	}
+	const { db, close } = createDb(url);
 	event.locals.db = db;
 	try {
 		return await resolve(event);
